@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#000000">
+<title>·</title>
+<style>*,:before,:after{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#000;color:#cfcfcf;font:400 17px/1.3 system-ui,sans-serif;color-scheme:dark}#porta{position:fixed;inset:0;display:grid;grid-template-columns:min(260px,60vw) 44px;align-content:center;justify-content:center}#porta[hidden]{display:none}input{min-width:0;height:44px;padding:0 2px;border:0;border-bottom:1px solid #3a3a3a;border-radius:0;outline:0;background:none;color:inherit;font:inherit;text-align:center;letter-spacing:.2em}input::placeholder{color:#777;letter-spacing:normal}input:focus{border-color:#8a8a8a}input::-ms-reveal{display:none}button{height:44px;border:0;background:none;color:#8a8a8a;font:inherit;cursor:pointer}button:is(:hover,:focus-visible){color:#fff;outline:0}button:disabled{opacity:.4;cursor:default}#esito{grid-column:1 / -1;min-height:1.3em;margin-top:18px;text-align:center;font-size:15px;color:#a8a8a8}#filo{position:fixed;inset:0 0 auto;height:2px;background:#6a6a6a;transform:scaleX(var(--quota, 0));transform-origin:left;transition:transform .2s}@media(prefers-reduced-motion:reduce){*{transition-duration:1ms!important}}
+</style>
+</head>
+<body>
+<form id="porta" hidden>
+  <input id="codice" type="password" autocomplete="current-password" placeholder="Codice" aria-label="Codice" enterkeyhint="go" required>
+  <button id="entra" aria-label="Entra">→</button>
+  <p id="esito" role="alert"></p>
+</form>
+<div id="filo" role="progressbar" aria-label="Un momento"></div>
+<script type="module">const R=2,l="tavolo-codice",D=32,n=e=>document.getElementById(e),c=new URLSearchParams(location.hash.slice(1)),m=e=>{try{return localStorage.getItem(e)}catch{return null}};async function u(e,t=()=>{}){const a=await fetch(`${e}.bin?v=2`);if(!a.ok)throw new Error(`${e}: il sito risponde ${a.status}`);const r=Number(a.headers.get("content-length"))||1/0,o=[];let i=0;for(const y=a.body.getReader();;){const{done:p,value:s}=await y.read();if(p)break;o.push(s),t(Math.min(1,(i+=s.length)/r))}return new Uint8Array(await new Blob(o).arrayBuffer())}async function g(e,t){const a=await crypto.subtle.importKey("raw",new TextEncoder().encode(e),"PBKDF2",!1,["deriveKey"]),r=new DataView(t.buffer).getUint32(0);return crypto.subtle.deriveKey({name:"PBKDF2",salt:t.subarray(4,20),iterations:r,hash:"SHA-256"},a,{name:"AES-GCM",length:256},!1,["decrypt"])}async function d(e,t){const a=await crypto.subtle.decrypt({name:"AES-GCM",iv:e.subarray(20,32)},t,e.subarray(32));return new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()}async function S(){const e=Number(await fetch(`versione.txt?${Date.now()}`,{cache:"no-store"}).then(t=>t.ok?t.text():0,()=>0));!(e>2)||new URLSearchParams(location.search).get("v")===String(e)||location.replace(`${location.pathname}?v=${e}${location.hash}`)}function b(){const e=c.get("codice");if(e===null)return null;c.delete("codice");const t=String(c);return history.replaceState(null,"",location.pathname+location.search+(t&&`#${t}`)),e}const v=e=>n("filo").style.setProperty("--quota",e),h=u("gioco",e=>v(e*.9));h.catch(()=>{}),S();async function E(e){const t=await h;let a,r;try{a=await g(e,t),r=new TextDecoder().decode(await d(t,a))}catch{return!1}try{localStorage.setItem(l,e)}catch{}return window.porta={versione:2,codice:e,scarica:async(o,i)=>new Uint8Array(await d(await u(o,i),a))},document.open(),document.write(r),document.close(),!0}async function f(e){try{return await E(e)}catch(t){return n("esito").textContent=navigator.onLine?"Non arriva niente. Ricarica la pagina.":"Sei senza rete.",console.error(t),!1}}const w=b()??m(l);(!w||!await f(w))&&(n("porta").hidden=!1,n("codice").focus(),n("porta").onsubmit=async e=>{e.preventDefault(),n("esito").textContent="",n("entra").disabled=!0,!await f(n("codice").value.trim())&&(n("entra").disabled=!1,n("esito").textContent||="Codice sbagliato",n("codice").select())});
+</script>
+</body>
+</html>
