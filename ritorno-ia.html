@@ -1,0 +1,10 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>·</title>
+<style>html{background:#000}</style>
+<script>
+  // Qui torna chi è entrato all'IA gratis: il codice passa alla pagina che aspetta, e la finestra si chiude.
+  new BroadcastChannel('arcadia-ia').postMessage({ codice: new URLSearchParams(location.search).get('code') });
+  close();
+</script>
